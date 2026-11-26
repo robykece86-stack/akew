@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" class="no-js auth-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DompetFlow · Keuangan</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="DompetFlow: catatan keuangan pribadi.">
+<meta name="theme-color" content="#0E0C12">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DompetFlow">
+<meta property="og:title" content="DompetFlow · Keuangan">
+<meta property="og:description" content="DompetFlow: catatan keuangan pribadi.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DompetFlow">
+
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/sub.css">
+<link rel="stylesheet" href="assets/css/keuangan.css?v=16">
+</head>
+<body data-root="./" data-next="keuangan">
+<header class="app-h">
+  <div class="wrap">
+    <a href="index.html" class="brand-k" aria-label="DompetFlow beranda"><img src="assets/icons/favicon.svg" alt="" width="36" height="36"><span><b>DompetFlow</b><small>Keuangan pribadi</small></span></a>
+    <div class="sp"></div>
+    <button class="lang-toggle" type="button" data-lang-toggle aria-label="Ganti bahasa / Change language"><span data-l="id">ID</span><span data-l="en">EN</span></button>
+  </div>
+</header>
+<main class="fin" data-view="daily">
+<div class="wrap">
+  <div class="fin-top">
+    <div>
+      <h1>DompetFlow</h1>
+      <p class="muted">Keuangan kamu, rapi dan ngalir.</p>
+    </div>
+    <div class="fin-actions">
+      <div class="month" role="group" aria-label="Pilih bulan">
+        <button type="button" class="m-arr" id="mPrev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="m-mid" id="mMid" aria-label="Pilih bulan">
+          <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+          <span class="m-txt"><b id="mLabel" data-no-i18n>—</b><small id="mYear" data-no-i18n></small></span>
+        </button>
+        <input type="month" id="mPick" tabindex="-1" aria-hidden="true">
+        <button type="button" class="m-arr" id="mNext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <button type="button" class="m-today" id="mToday" hidden>↺ Bulan ini</button>
+      <button class="btn btn-primary" id="addTx" type="button">＋ Transaksi</button>
+    </div>
+  </div>
+
+
+  <div class="restore-bar" id="restoreBar" hidden>
+    <span class="rb-ic">🕘</span>
+    <div class="rb-tx"><b>Data lama kamu masih ada</b><small id="rbInfo" data-no-i18n></small></div>
+    <div class="rb-btns"><button type="button" class="btn btn-primary btn-sm" id="rbYes">Kembalikan</button><button type="button" class="btn btn-ghost btn-sm" id="rbNo">Abaikan</button></div>
+  </div>
+
+  <div class="vtabs" role="tablist" aria-label="Bagian DompetFlow">
+    <button type="button" role="tab" data-view="daily" aria-selected="true">💸 Keuangan harian</button>
+    <button type="button" role="tab" data-view="crypto" aria-selected="false">📈 Investasi crypto</button>
+  </div>
+
+  <div class="sum">
+    <div class="sum-card"><span>Saldo total</span><b id="sBal" data-no-i18n>Rp0</b><small id="sWal" data-no-i18n></small></div>
+    <div class="sum-card in"><span>Pemasukan</span><b id="sIn" data-no-i18n>Rp0</b><small id="sInD" data-no-i18n></small></div>
+    <div class="sum-card out"><span>Pengeluaran</span><b id="sOut" data-no-i18n>Rp0</b><small id="sOutD" data-no-i18n></small></div>
+    <div class="sum-card"><span>Selisih</span><b id="sNet" data-no-i18n>Rp0</b><small id="sRate" data-no-i18n></small></div>
+  </div>
+
+  <div class="fin-grid">
+    <section class="panel-f">
+      <div class="panel-h"><h2>Transaksi</h2>
+        <div class="filters">
+          <input type="search" id="fq" placeholder="Cari catatan / kategori">
+          <select id="ftype"><option value="all">Semua jenis</option><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select>
+          <select id="fcat"><option value="all">Semua kategori</option></select>
+        </div>
+      </div>
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <aside class="side-f">
+      <section class="panel-f"><div class="panel-h"><h2>Pengeluaran per kategori</h2></div><div id="donut" class="donut"></div></section>
+      <section class="panel-f"><div class="panel-h"><h2>Anggaran bulan ini</h2><button class="link-btn" id="editBudget" type="button">Atur</button></div><div id="budgets"></div></section>
+      <section class="panel-f"><div class="panel-h"><h2>Saldo</h2><button class="link-btn" id="editWallets" type="button">Atur saldo awal</button></div><div id="wallets"></div></section>
+      <section class="panel-f"><div class="panel-h"><h2>Arus kas 6 bulan</h2></div><div id="bars"></div><div class="legend-f"><span><i class="lg-in"></i>Pemasukan</span><span><i class="lg-out"></i>Pengeluaran</span></div></section>
+      <section class="panel-f"><div class="panel-h"><h2>✦ Insight otomatis</h2></div><ul id="insights" class="insights"></ul></section>
+      <section class="panel-f"><div class="panel-h"><h2>Data</h2></div>
+        <div class="data-btns">
+          <button class="btn btn-ghost btn-sm" id="expCsv" type="button">⬇️ Export CSV (Excel)</button>
+          <button class="btn btn-ghost btn-sm" id="backup" type="button">💾 Backup</button>
+          <button class="btn btn-ghost btn-sm" id="restoreBtn" type="button">♻️ Restore</button>
+          <button class="btn btn-ghost btn-sm" id="recoverBtn" type="button">🕘 Kembalikan data</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="tiny muted" id="storeNote">Data tersimpan di browser ini untuk akunmu. Rutin backup supaya aman.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ================= INVESTASI CRYPTO ================= -->
+  <section class="cx" id="viewCrypto" hidden>
+    <div class="cx-head">
+      <div><h2>Investasi crypto</h2><p class="muted">Win/Lose dihitung otomatis: saldo sekarang + total withdraw − total deposit.</p></div>
+      <div class="cx-actions">
+        <button class="btn btn-ghost btn-sm" id="cxPaste" type="button">📋 Tempel catatan</button>
+        <button class="btn btn-ghost btn-sm" id="cxManage" type="button">⚙️ Exchange</button>
+        <button class="btn btn-primary" id="addCx" type="button">＋ Catat</button>
+      </div>
+    </div>
+
+    <div class="cx-empty paper" id="cxEmpty" hidden>
+      <div class="cx-empty-ic">📈</div>
+      <h3>Mulai catat investasi crypto</h3>
+      <p>Tempel catatan kamu (format "BINANCE : 5.000.000 + 2.000.000"), nanti deposit, withdraw, dan saldo langsung terbaca. Atau tambah exchange satu per satu.</p>
+      <div class="cx-empty-btns"><button class="btn btn-primary btn-sm" id="cxPaste2" type="button">📋 Tempel catatan</button><button class="btn btn-ghost btn-sm light" id="cxAddEx" type="button">＋ Tambah exchange</button></div>
+    </div>
+
+    <div id="cxBody">
+      <div class="paper cx-hero" id="cxHero">
+        <div class="hero-top">
+          <div class="hero-pl">
+            <div class="hero-meta" id="cxMeta" data-no-i18n></div>
+            <span class="lbl" id="cxPLlbl">Total Win/Lose</span>
+            <b id="cxPL" data-no-i18n>Rp0</b>
+            <div class="hero-sub"><span class="roi" id="cxROI" data-no-i18n></span><span id="cxPLsub" data-no-i18n></span></div>
+          </div>
+          <div class="hero-flow">
+            <h4 id="cxFlowT" data-no-i18n></h4>
+            <div id="cxFlow" data-no-i18n></div>
+          </div>
+        </div>
+        <div class="cx-kpis">
+          <div><i class="k-ic">💼</i><span>Saldo belum ditarik</span><b id="cxBal" data-no-i18n>Rp0</b><small id="cxBalD" data-no-i18n></small></div>
+          <div><i class="k-ic">⬇️</i><span>Total deposit</span><b id="cxDep" data-no-i18n>Rp0</b><small id="cxDepD" data-no-i18n></small></div>
+          <div><i class="k-ic">⬆️</i><span>Total withdraw</span><b id="cxWd" data-no-i18n>Rp0</b><small id="cxWdD" data-no-i18n></small></div>
+          <div><i class="k-ic">🧮</i><span>Modal bersih (bukan saldo)</span><b id="cxNet" data-no-i18n>Rp0</b><small id="cxNetD" data-no-i18n></small></div>
+        </div>
+        <p class="cx-formula" id="cxFormula" data-no-i18n></p>
+      </div>
+
+      <div class="cx-ex" id="cxEx" data-no-i18n></div>
+
+      <div class="cx-grid">
+        <section class="paper"><div class="ph"><h3>Rekap Win/Lose</h3></div><div id="cxTable" data-no-i18n></div><div class="wl-split" id="cxWL" data-no-i18n></div></section>
+        <section class="paper"><div class="ph"><h3>Win/Lose per exchange</h3></div><div id="cxBars" data-no-i18n></div>
+          <div class="ph mt"><h3>Perjalanan Win/Lose</h3></div><div id="cxLine" data-no-i18n></div></section>
+      </div>
+
+      <section class="paper">
+        <div class="ph"><h3>Riwayat</h3><div class="cx-chips" id="cxFilter" data-no-i18n></div><button class="mini-btn" id="cxCsv" type="button">⬇️ CSV</button></div>
+        <div id="cxHist" class="cx-hist" data-no-i18n></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<!-- Modal transaksi -->
+<div class="modal" id="txModal" hidden>
+  <form class="modal-card" id="txForm" novalidate>
+    <div class="modal-h"><h3 id="txTitle">Tambah transaksi</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="seg" role="radiogroup" aria-label="Jenis">
+      <label><input type="radio" name="type" value="out" checked><span>Pengeluaran</span></label>
+      <label><input type="radio" name="type" value="in"><span>Pemasukan</span></label>
+    </div>
+    <label class="fl">Nominal<div class="rp"><span>Rp</span><input name="amount" inputmode="numeric" autocomplete="off" placeholder="0" required></div></label>
+    <div class="two">
+      <label class="fl" id="catWrap">Kategori<select name="cat"></select></label>
+      <label class="fl">Tanggal<input name="date" type="date" required></label>
+    </div>
+    <div class="two" id="walRow" hidden>
+      <label class="fl"><span id="walLbl">Dompet</span><select name="wallet"></select></label>
+      <label class="fl" id="toWrap" hidden>Ke dompet<select name="to"></select></label>
+    </div>
+    <label class="fl" id="exWrap" hidden><span id="exLbl">Ke bursa</span><select name="ex" data-no-i18n></select></label>
+    <label class="fl" id="exNewWrap" hidden>Nama bursa baru<input name="exname" maxlength="24" placeholder="mis. Indodax, Tokocrypto"></label>
+    <label class="fl">Catatan<input name="note" maxlength="120" placeholder="mis. belanja bulanan, deposit Binance"></label>
+    <div class="form-msg" id="txMsg" role="alert"></div>
+    <div class="modal-f"><button type="button" class="btn btn-ghost btn-sm danger" id="txDel" hidden>Hapus</button><span></span><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<!-- Modal anggaran -->
+<div class="modal" id="budModal" hidden>
+  <form class="modal-card" id="budForm">
+    <div class="modal-h"><h3>Anggaran bulanan</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="muted tiny">Isi batas per kategori. Kosongkan kalau tidak pakai anggaran.</p>
+    <div id="budFields" class="bud-fields"></div>
+    <div class="modal-f"><span></span><span></span><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<!-- Modal dompet -->
+<div class="modal" id="walModal" hidden>
+  <div class="modal-card">
+    <div class="modal-h"><h3>Saldo awal</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="muted tiny0">Uang yang sudah kamu punya sebelum mulai mencatat. Saldo sekarang = saldo awal + pemasukan − pengeluaran.</p>
+    <label class="fl">Saldo awal<div class="rp"><span>Rp</span><input id="initBal" inputmode="numeric" autocomplete="off" placeholder="0" data-no-i18n></div></label>
+    <div class="modal-f"><span></span><button class="btn btn-primary" type="button" id="initSave">Simpan</button></div>
+  </div>
+</div>
+
+
+<!-- Modal kembalikan data -->
+<div class="modal" id="recModal" hidden>
+  <div class="modal-card">
+    <div class="modal-h"><h3>Kembalikan data</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="muted tiny0">Cadangan otomatis yang tersimpan di browser ini. Pilih salah satu untuk mengembalikan transaksi, saldo, dan catatan crypto. Data sekarang ikut dicadangkan dulu, jadi aman.</p>
+    <div id="recList" class="rec-list" data-no-i18n></div>
+  </div>
+</div>
+
+<!-- Modal crypto: deposit / withdraw / update saldo -->
+<div class="modal" id="cxModal" hidden>
+  <form class="modal-card" id="cxForm" novalidate>
+    <div class="modal-h"><h3 id="cxTitle" data-no-i18n>Catat crypto</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="seg" role="radiogroup" aria-label="Jenis">
+      <label><input type="radio" name="ctype" value="dep" checked><span>Deposit</span></label>
+      <label><input type="radio" name="ctype" value="wd"><span>Withdraw</span></label>
+      <label><input type="radio" name="ctype" value="bal"><span>Update saldo</span></label>
+    </div>
+    <label class="fl">Exchange<select name="ex" data-no-i18n></select></label>
+    <label class="fl" id="cxNewWrap" hidden>Nama exchange baru<input name="exname" maxlength="24" placeholder="mis. Indodax, Tokocrypto, Bybit"></label>
+    <label class="fl"><span id="cxAmtLbl" data-no-i18n>Nominal</span><div class="rp"><span>Rp</span><input name="amount" inputmode="text" autocomplete="off" placeholder="" data-no-i18n></div></label>
+    <label class="cx-wal" id="cxWalWrap"><input type="checkbox" name="cwalOn"><span class="cx-wal-t"><b id="cxWalLbl" data-no-i18n>Masukkan ke Saldo</b><small id="cxWalSub" data-no-i18n></small></span><select name="cwal" hidden data-no-i18n></select></label>
+    <div class="cx-prev" id="cxPrev" data-no-i18n></div>
+    <div class="two">
+      <label class="fl">Tanggal<input name="date" type="date" required></label>
+      <label class="fl">Catatan<input name="note" maxlength="80" placeholder="opsional"></label>
+    </div>
+    <div class="form-msg" id="cxMsg" role="alert" data-no-i18n></div>
+    <div class="modal-f"><button type="button" class="btn btn-ghost btn-sm danger" id="cxDel" hidden>Hapus</button><span></span><button class="btn btn-primary" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<!-- Modal tempel catatan -->
+<div class="modal" id="pasteModal" hidden>
+  <div class="modal-card wide">
+    <div class="modal-h"><h3>Tempel catatan crypto</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="muted tiny0">Tempel catatan dengan bagian SALDO SEKARANG, DEPOSIT, dan WITHDRAW. Tiap angka yang dipisah + atau − dicatat sebagai transaksi sendiri.</p>
+    <textarea id="pasteTxt" rows="9" spellcheck="false" data-no-i18n placeholder="SALDO SEKARANG
+INDODAX : 5.000.000
+
+DEPOSIT
+INDODAX : 3.000.000 + 2.500.000
+
+WITHDRAW
+INDODAX : 1.000.000"></textarea>
+    <div class="two">
+      <label class="fl">Tanggal transaksi<input type="date" id="pasteDate"></label>
+      <label class="fl">Data lama<select id="pasteMode"><option value="replace">Ganti semua data crypto</option><option value="add">Tambahkan ke data sekarang</option></select></label>
+    </div>
+    <div id="pastePrev" class="paste-prev" data-no-i18n></div>
+    <div class="modal-f"><span></span><button type="button" class="btn btn-ghost btn-sm" data-close>Batal</button><button type="button" class="btn btn-primary" id="pasteGo" disabled>Impor</button></div>
+  </div>
+</div>
+
+<!-- Modal kelola exchange -->
+<div class="modal" id="exModal" hidden>
+  <div class="modal-card">
+    <div class="modal-h"><h3>Kelola exchange</h3><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div id="exFields" class="ex-fields" data-no-i18n></div>
+    <form id="exAdd" class="ex-add"><input name="name" placeholder="Nama exchange, mis. Indodax" required maxlength="24"><button class="btn btn-primary btn-sm" type="submit">Tambah</button></form>
+    <div class="ex-presets" id="exPresets" data-no-i18n></div>
+  </div>
+</div>
+
+<!-- Modal konfirmasi -->
+<div class="modal" id="cfModal" hidden>
+  <div class="modal-card small"><h3 id="cfText">Yakin?</h3><p class="muted" id="cfSub"></p>
+    <div class="modal-f"><span></span><button type="button" class="btn btn-ghost btn-sm" data-close>Batal</button><button type="button" class="btn btn-primary btn-sm danger-fill" id="cfOk">Ya, hapus</button></div></div>
+</div>
+<div class="toast-f" id="toastF" role="status"></div>
+</main>
+<footer class="app-f"><div class="wrap"><span>© <span data-year>2026</span> DompetFlow</span><span class="muted">Data tersimpan di browser ini · rajin Backup ya</span></div></footer>
+<script src="assets/js/i18n.js" defer></script>
+<script src="assets/js/app.js?v=1" defer></script>
+<script src="assets/js/keuangan-crypto.js?v=19" defer></script>
+<script src="assets/js/keuangan.js?v=19" defer></script>
+</body>
+</html>

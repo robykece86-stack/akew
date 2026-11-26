@@ -1,0 +1,15 @@
+/* ai-tool-flow · sub.css — header & footer bersama untuk subdomain (reels., keuangan.) */
+.app-h{position:sticky;top:0;z-index:50;background:rgba(14,12,18,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--plum)}
+.app-h .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.app-h .sp{flex:1}
+.brand-k{display:flex;align-items:center;gap:10px;color:#fff}
+.brand-k b{display:block;font:800 18px/1.1 var(--font-display);letter-spacing:-.3px}
+.brand-k small{display:block;color:var(--gray);font-size:12px}
+.app-h .uname{font:600 13px var(--font-display);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){.brand-k small,.app-h .uname{display:none}}
+.app-f{border-top:1px solid var(--plum);padding:22px 0;color:var(--gray);font-size:13px}
+.app-f .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.app-f{padding-bottom:90px}}
+@media(max-width:520px){.sum{gap:10px}.sum-card{padding:14px}.sum-card b{font-size:18px;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}}
+.app-h .home-link{color:var(--gray);font:500 13px var(--font-body);white-space:nowrap}.app-h .home-link:hover{color:#fff}
+@media(max-width:520px){.app-h .home-link{display:none}}
